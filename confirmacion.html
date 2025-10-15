@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirmación - BetZone</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      background: black;
+      color: white;
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    #finalWrapper {
+      position: fixed;
+      inset: 0;
+      background: black;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    #finalWrapper img {
+      max-width: 90%;
+      max-height: 70%;
+      object-fit: contain;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0,114,255,0.4);
+    }
+
+    /* Mensaje de agradecimiento */
+    #endOverlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      color: white;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      animation: fadeIn 0.8s ease;
+    }
+
+    #endOverlay h2 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    /* Notificación phishing */
+    #phishingNotice {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(10,10,12,0.98);
+      color: #fff;
+      border: 2px solid #0072ff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      max-width: 360px;
+      box-shadow: 0 0 25px rgba(0,114,255,0.9);
+      animation: slideIn 0.8s ease;
+      z-index: 9999;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    #phishingNotice img {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    #phishingNotice .content {
+      text-align: left;
+      flex: 1;
+    }
+
+    #phishingNotice h3 {
+      margin: 0 0 6px 0;
+      color: #00c6ff;
+      font-size: 1.1rem;
+    }
+
+    #phishingNotice p {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    #phishingNotice button {
+      margin-top: 8px;
+      background: linear-gradient(90deg, #00c6ff, #0072ff);
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    #phishingNotice button:hover {
+      transform: scale(1.04);
+    }
+
+    /* Animaciones */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-14px); }
+      40%, 80% { transform: translateX(14px); }
+    }
+
+    .shake {
+      animation: shake 0.55s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <div id="finalWrapper">
+    <img src="assets/confirmacion.jpg" alt="Confirmación" />
+    <div id="endOverlay">
+      <h2>Gracias por su compra</h2>
+      <p>BetZone ha finalizado su demostración.</p>
+    </div>
+  </div>
+
+  <!-- Notificación phishing -->
+  <div id="phishingNotice" role="dialog" aria-live="polite">
+    <img src="assets/warning.png" alt="Advertencia" />
+    <div class="content">
+      <h3>⚠️ Has caído</h3>
+      <p>Si quieres aprender cómo prevenir ataques de phishing, haz clic aquí 👇</p>
+      <div><button id="learnMore">Aprender a prevenir</button></div>
+    </div>
+  </div>
+
+  <script>
+    // Mostrar mensaje final
+    setTimeout(() => {
+      document.getElementById('endOverlay').style.display = 'flex';
+    }, 3000);
+
+    // Mostrar notificación phishing después de 5 segundos
+    setTimeout(() => {
+      const notice = document.getElementById('phishingNotice');
+      notice.style.display = 'flex';
+      notice.classList.add('shake');
+
+      // 🔊 Sonido de alerta fuerte (Web Audio API)
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const biquad = ctx.createBiquadFilter();
+
+      // configuración del filtro para tono más grave
+      biquad.type = "lowpass";
+      biquad.frequency.setValueAtTime(1200, ctx.currentTime);
+
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(300, ctx.currentTime); // tono base grave
+      gain.gain.setValueAtTime(0.5, ctx.currentTime);     // volumen alto
+
+      // conectar con un pequeño delay/eco
+      const delay = ctx.createDelay();
+      delay.delayTime.value = 0.06;
+
+      osc.connect(biquad);
+      biquad.connect(gain);
+      gain.connect(delay);
+      delay.connect(ctx.destination);
+      gain.connect(ctx.destination);
+
+      // breve secuencia de alerta (dos notas descendentes rápidas)
+      osc.start();
+      osc.frequency.exponentialRampToValueAtTime(200, ctx.currentTime + 0.18);
+      osc.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.34);
+      osc.stop(ctx.currentTime + 0.45);
+    }, 5000);
+
+    // Redirigir al hacer clic
+    document.getElementById('learnMore').addEventListener('click', () => {
+      window.location.href = 'presentacion.html';
+    });
+  </script>
+</body>
+</html>
